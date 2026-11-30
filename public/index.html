@@ -10,8 +10,8 @@
 html,body{height:100%}
 body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:#fff;background:radial-gradient(circle at 20% 0%,#d9341f,#7d0e16 60%,#4a0710);display:flex;flex-direction:column;overflow-x:hidden}
 header{text-align:center;padding:2vh 3vw 0}
-h1{font-size:clamp(28px,5vw,84px);font-weight:900;letter-spacing:.5px;color:var(--gold);text-shadow:0 3px 12px rgba(0,0,0,.35)}
-header p{font-size:clamp(16px,2.4vw,40px);color:var(--cream);margin-top:.5vh}
+h1{line-height:0}
+.telethon-logo{display:block;width:min(90vw,1000px);height:auto;max-height:19vh;object-fit:contain;margin:0 auto}
 main{flex:1;display:flex;gap:4vw;justify-content:center;align-items:center;padding:2vh 4vw;flex-wrap:wrap}
 .thermo{display:flex;align-items:stretch;gap:1.5vw}
 .tube-wrap{display:flex;flex-direction:column;align-items:center}
@@ -45,7 +45,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.5em .9em;
 <body>
 <div id="demoBanner">DEMO MODE – not real data</div>
 <button id="fs" onclick="toggleFS()">⛶ Full screen</button>
-<header><h1>2026 Gift of Warmth Telethon</h1><p>Help Us Keep Michigan Families Healthy, Safe, and Warm</p></header>
+<header><h1><img class="telethon-logo" src="/assets/gift-of-warmth-telethon.png" width="3334" height="1131" alt="Gift of Warmth Telethon, benefiting THAW — The Heat and Warmth Fund" fetchpriority="high"></h1></header>
 <main>
   <div class="thermo">
     <div class="tube-wrap"><div class="tube"><div class="fill" id="fill"></div></div><div class="bulb"></div></div>
