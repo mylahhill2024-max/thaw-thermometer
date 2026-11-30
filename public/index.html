@@ -5,68 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2026 Gift of Warmth Telethon</title>
 <style>
+
 :root{--red:#b3141f;--orange:#f26a21;--gold:#ffc23c;--cream:#fff4e0;--ink:#3a0d0d}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:#fff;background:radial-gradient(circle at 20% 0%,#d9341f,#7d0e16 60%,#4a0710);display:flex;flex-direction:column;overflow-x:hidden}
-header{text-align:center;padding:2vh 3vw 0}
-h1{font-size:clamp(28px,5vw,84px);font-weight:900;letter-spacing:.5px;color:var(--gold);text-shadow:0 3px 12px rgba(0,0,0,.35)}
-header p{font-size:clamp(16px,2.4vw,40px);color:var(--cream);margin-top:.5vh}
-main{flex:1;display:flex;gap:4vw;justify-content:center;align-items:center;padding:2vh 4vw;flex-wrap:wrap}
-.thermo{display:flex;align-items:stretch;gap:1.5vw}
-.tube-wrap{display:flex;flex-direction:column;align-items:center}
-.tube{position:relative;width:clamp(70px,9vw,150px);height:clamp(300px,58vh,720px);background:rgba(255,255,255,.92);border-radius:999px 999px 0 0;box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 0 30px rgba(255,194,60,.35);overflow:hidden}
-.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,var(--red),var(--orange) 55%,var(--gold));transition:height 2.4s cubic-bezier(.22,1,.36,1)}
+html{min-height:100%;background:#4a0710}
+body{min-height:100svh;font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:var(--cream);background:radial-gradient(ellipse at 15% 15%,#d9341f 0%,#7d0e16 56%,#4a0710 100%);display:flex;flex-direction:column;overflow-x:hidden;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 65% 65%,rgba(255,194,60,.10),transparent 55%)}
+header{text-align:center;flex-shrink:0;padding:clamp(18px,3vh,44px) 6vw 0}
+.brand{line-height:0}
+.brand img{display:block;width:min(64vw,1120px);max-height:27vh;max-height:27svh;height:auto;object-fit:contain;margin:0 auto;filter:drop-shadow(0 10px 24px rgba(45,0,0,.3))}
+.tagline{margin:clamp(12px,1.8vh,26px) auto 0;font-size:clamp(16px,1.8vw,36px);line-height:1.35;font-weight:600;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+main{width:min(92vw,2400px);margin:auto;flex:1;display:grid;grid-template-columns:minmax(180px,28%) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,100px);padding:clamp(20px,3vh,48px) 0}
+.thermo{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 32px rgba(255,155,40,.18))}
+.tube-wrap{display:flex;flex-direction:column;align-items:center;--tube-width:clamp(88px,10.5vw,290px);--bulb-width:clamp(146px,16vw,430px)}
+.tube{position:relative;isolation:isolate;width:var(--tube-width);height:clamp(220px,41vh,850px);height:clamp(220px,41svh,850px);border:clamp(5px,.45vw,12px) solid rgba(255,244,224,.96);border-bottom:0;background:linear-gradient(90deg,#fff4e0,#fffdf7 42%,#ead6bc);border-radius:999px 999px 0 0;box-shadow:inset 8px 0 20px rgba(58,13,13,.14),0 0 38px rgba(255,194,60,.2);overflow:hidden}
+.tube::after{content:"";position:absolute;inset:8px 12% 0 12%;border-radius:999px 999px 0 0;background:linear-gradient(90deg,rgba(255,255,255,.38),transparent 40%,transparent 70%,rgba(255,255,255,.16));pointer-events:none}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,var(--red),var(--orange) 55%,var(--gold));box-shadow:0 -4px 22px rgba(255,194,60,.45);transition:height 2.4s cubic-bezier(.22,1,.36,1)}
 .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:shine 3s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
-.bulb{width:clamp(110px,14vw,230px);height:clamp(110px,14vw,230px);border-radius:50%;margin-top:-18px;background:radial-gradient(circle at 35% 30%,#ff7a3a,var(--red) 70%);box-shadow:0 0 0 6px rgba(255,255,255,.92),0 0 40px rgba(255,194,60,.5)}
-.scale{position:relative;width:clamp(90px,12vw,200px);height:clamp(300px,58vh,720px)}
-.tick{position:absolute;left:0;display:flex;align-items:center;gap:.6vw;transform:translateY(50%);font-weight:800;font-size:clamp(14px,2vw,34px);color:var(--cream);white-space:nowrap}
-.tick::before{content:"";width:clamp(14px,2vw,34px);height:4px;background:var(--gold);border-radius:2px}
-.stats{display:flex;flex-direction:column;gap:2vh;min-width:min(90vw,560px)}
-.label{font-size:clamp(14px,1.8vw,30px);text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:700}
-.big{font-size:clamp(48px,9vw,170px);font-weight:900;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,.4)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:2vh 2vw}
-.card{background:rgba(0,0,0,.25);border-left:6px solid var(--orange);border-radius:12px;padding:1.2vh 1.4vw}
-.num{font-size:clamp(26px,4.2vw,76px);font-weight:800}
-footer{text-align:center;padding:1vh 2vw 2vh;font-size:clamp(12px,1.4vw,22px);color:var(--cream);opacity:.85}
-.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:#5be37d;margin:0 .3em 0 1em}
-.dot.bad{background:#ffb300}
-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.5em .9em;background:var(--gold);color:var(--ink);font-weight:700;margin:.2em}
-#fs{position:fixed;top:10px;right:10px;opacity:.35}#fs:hover{opacity:1}
+.bulb{position:relative;width:var(--bulb-width);height:var(--bulb-width);margin-top:calc(var(--tube-width)*-.24);border:clamp(5px,.45vw,12px) solid rgba(255,244,224,.96);border-radius:50%;background:radial-gradient(circle at 33% 25%,#ffbf63 0%,#ff7a3a 22%,var(--red) 70%);box-shadow:inset -12px -14px 24px rgba(85,0,10,.22),0 0 50px rgba(255,194,60,.4)}
+.bulb::after{content:"";position:absolute;left:18%;top:14%;width:38%;height:20%;border-radius:50%;transform:rotate(-35deg);background:linear-gradient(rgba(255,255,255,.48),transparent);filter:blur(3px)}
+.stats{min-width:0;text-align:center;padding:4vh 0;position:relative}
+.stats::before,.stats::after{content:"";display:block;width:75%;height:2px;margin:0 auto;background:linear-gradient(90deg,transparent,rgba(255,194,60,.65),transparent)}
+.label{margin:clamp(24px,4vh,60px) 0 clamp(10px,2vh,30px);font-size:clamp(22px,2.6vw,66px);letter-spacing:.22em;padding-left:.22em;color:var(--gold);font-weight:800;line-height:1.2}
+.big{font-size:clamp(52px,10.8vw,300px);font-weight:900;line-height:1.12;letter-spacing:-.045em;white-space:nowrap;font-variant-numeric:tabular-nums; color:var(--cream);text-shadow:0 6px 0 rgba(70,0,5,.18),0 10px 32px rgba(0,0,0,.35),0 0 50px rgba(255,194,60,.14);margin:0 0 clamp(24px,4vh,60px)}
+footer{flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:clamp(12px,2vw,40px);flex-wrap:wrap;padding:0 4vw clamp(14px,2vh,32px);font-size:clamp(12px,1.05vw,24px);line-height:1.6;color:rgba(255,244,224,.8)}
+.connection{display:inline-flex;align-items:center;gap:.5em}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#5be37d;box-shadow:0 0 9px rgba(91,227,125,.35)}
+.dot.bad{background:#ffb300;box-shadow:0 0 9px rgba(255,179,0,.35)}
+button{font:inherit;cursor:pointer;border:1px solid rgba(255,194,60,.4);border-radius:9px;padding:.5em .9em;background:var(--gold);color:var(--ink);font-weight:700;margin:.2em}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+#fs{position:fixed;top:12px;right:12px;z-index:10;font-size:clamp(12px,.85vw,20px);background:rgba(58,13,13,.7);color:var(--cream);opacity:.45;transition:opacity .2s}#fs:hover,#fs:focus-visible{opacity:1}
 #demo{display:none;position:fixed;bottom:10px;left:10px;background:rgba(0,0,0,.7);padding:8px;border-radius:10px;font-size:14px;z-index:5}
 #demoBanner{display:none;position:fixed;top:10px;left:10px;background:var(--gold);color:var(--ink);font-weight:900;padding:6px 12px;border-radius:8px;z-index:5}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 #goalMsg{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;text-align:center;font-size:clamp(40px,9vw,160px);font-weight:900;color:var(--gold);text-shadow:0 6px 30px #000;background:rgba(60,5,10,.55);animation:pop 1s ease}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
-@media (max-width:800px){main{flex-direction:column}.grid{grid-template-columns:1fr}}
+@media (min-width:801px) and (max-height:650px){header{padding-top:14px}.brand img{max-height:23svh}.tagline{font-size:clamp(14px,1.6vw,22px);margin-top:8px}main{padding:16px 0}.tube{height:36svh;min-height:160px}.tube-wrap{--tube-width:9vw;--bulb-width:13vw}.stats{padding:0}.label{margin-top:20px}.big{margin-bottom:20px}footer{padding-bottom:10px}}
+@media (max-width:800px){header{padding:64px 5vw 0}.brand img{width:100%;max-height:none}.tagline{font-size:clamp(16px,3.3vw,24px);margin-top:16px}main{width:90vw;grid-template-columns:1fr;gap:26px;padding:32px 0}.tube-wrap{--tube-width:clamp(80px,17vw,130px);--bulb-width:clamp(140px,27vw,210px)}.tube{height:clamp(230px,35svh,400px)}.stats{padding:0}.label{font-size:clamp(20px,4vw,30px);margin-top:24px}.big{font-size:clamp(40px,12vw,100px);margin-bottom:24px}footer{gap:8px 20px;font-size:12px;padding-bottom:22px}}
 </style>
 </head>
 <body>
 <div id="demoBanner">DEMO MODE – not real data</div>
 <button id="fs" onclick="toggleFS()">⛶ Full screen</button>
-<header><h1>2026 Gift of Warmth Telethon</h1><p>Help Us Keep Michigan Families Healthy, Safe, and Warm</p></header>
+<header>
+  <h1 class="brand"><img src="/assets/gift-of-warmth-telethon.png" width="3334" height="1131" alt="Gift of Warmth Telethon, benefiting THAW — The Heat and Warmth Fund" fetchpriority="high"></h1>
+  <p class="tagline">Help Us Keep Michigan Families Healthy, Safe, and Warm.</p>
+</header>
 <main>
-  <div class="thermo">
+  <div class="thermo" aria-hidden="true">
     <div class="tube-wrap"><div class="tube"><div class="fill" id="fill"></div></div><div class="bulb"></div></div>
-    <div class="scale" id="scale"></div>
   </div>
-  <div class="stats">
-    <div><div class="label">Total Raised · Goal $250,000</div><div class="big" id="total">$0</div></div>
-    <div class="grid">
-      <div class="card"><div class="label">Donations Received</div><div class="num" id="don">$0</div></div>
-      <div class="card"><div class="label">Pledges Received</div><div class="num" id="ple">$0</div></div>
-      <div class="card"><div class="label">Of Goal</div><div class="num" id="pct">0%</div></div>
-      <div class="card"><div class="label">Remaining</div><div class="num" id="rem">$250,000</div></div>
-    </div>
-  </div>
+  <section class="stats" aria-labelledby="total-label">
+    <h2 class="label" id="total-label">TOTAL RAISED</h2>
+    <div class="big" id="total">$0</div>
+  </section>
 </main>
-<footer>Last updated: <span id="upd">—</span><span class="dot" id="d1"></span>Donations<span class="dot" id="d2"></span>Pledges</footer>
+<footer>
+  <span>Last updated: <span id="upd">—</span></span>
+  <span class="connection"><span class="dot" id="d1"></span>Donations</span>
+  <span class="connection"><span class="dot" id="d2"></span>Pledges</span>
+</footer>
 <div id="goalMsg"><div>🎉 GOAL REACHED! 🎉<br>THANK YOU!</div></div>
 <canvas id="confetti"></canvas>
 <div id="demo">
   <button onclick="demoAdd(1000)">+$1K</button><button onclick="demoAdd(10000)">+$10K</button>
-  <button onclick="demoAdd(240000-S.total)">Jump to $240K</button><button onclick="demoAdd(250000-S.total)">Hit goal!</button>
+  <button onclick="demoAdd(240000-S.total)">Near milestone</button><button onclick="demoAdd(250000-S.total)">Hit goal!</button>
   <button onclick="demoReset()">Reset</button>
 </div>
 <script>
@@ -78,11 +82,6 @@ const S = { don: 0, ple: 0, total: 0 };            // shown values
 let shown = { total: 0, don: 0, ple: 0 };
 let celebrated = false;
 
-// markers
-[0,50000,100000,150000,200000,250000].forEach(v=>{
-  const t=document.createElement('div');t.className='tick';t.style.bottom=(v/GOAL*100)+'%';t.textContent=money(v);$('scale').appendChild(t);
-});
-
 function tween(id, from, to, fmt){
   const el=$(id), t0=performance.now(), d=2000;
   (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
@@ -91,10 +90,6 @@ function render(don, ple){
   const total = don + ple, pct = total / GOAL * 100;
   $('fill').style.height = Math.min(100, pct) + '%';
   tween('total', shown.total, total, money);
-  tween('don', shown.don, don, money);
-  tween('ple', shown.ple, ple, money);
-  tween('pct', shown.total/GOAL*100, pct, v=>v.toFixed(1)+'%');
-  tween('rem', Math.max(0,GOAL-shown.total), Math.max(0, GOAL - total), money);
   shown = { total, don, ple }; S.total = total;
   if (total >= GOAL && !celebrated) { celebrated = true; celebrate(); }
   if (total < GOAL) celebrated = false;
