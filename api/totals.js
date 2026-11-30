@@ -18,7 +18,7 @@ const isTest = obj => MARKERS.some(m => JSON.stringify(obj).toLowerCase().includ
 
 async function classyToken() {
   if (token.v && Date.now() < token.exp) return token.v;
-  const r = await fetch(`${CLASSY}/oauth2/auth`, {
+  const r = await fetch('https://api.classy.org/oauth2/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ grant_type: 'client_credentials', client_id: E.CLASSY_CLIENT_ID, client_secret: E.CLASSY_CLIENT_SECRET })
