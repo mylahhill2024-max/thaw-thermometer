@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Gift of Warmth Telethon</title>
+<style>
+:root{--red:#b3141f;--orange:#f26a21;--gold:#ffc23c;--cream:#fff4e0;--ink:#3a0d0d}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:#fff;background:radial-gradient(circle at 20% 0%,#d9341f,#7d0e16 60%,#4a0710);display:flex;flex-direction:column;overflow-x:hidden}
+header{text-align:center;padding:2vh 3vw 0}
+h1{font-size:clamp(28px,5vw,84px);font-weight:900;letter-spacing:.5px;color:var(--gold);text-shadow:0 3px 12px rgba(0,0,0,.35)}
+header p{font-size:clamp(16px,2.4vw,40px);color:var(--cream);margin-top:.5vh}
+main{flex:1;display:flex;gap:4vw;justify-content:center;align-items:center;padding:2vh 4vw;flex-wrap:wrap}
+.thermo{display:flex;align-items:stretch;gap:1.5vw}
+.tube-wrap{display:flex;flex-direction:column;align-items:center}
+.tube{position:relative;width:clamp(70px,9vw,150px);height:clamp(300px,58vh,720px);background:rgba(255,255,255,.92);border-radius:999px 999px 0 0;box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 0 30px rgba(255,194,60,.35);overflow:hidden}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,var(--red),var(--orange) 55%,var(--gold));transition:height 2.4s cubic-bezier(.22,1,.36,1)}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.bulb{width:clamp(110px,14vw,230px);height:clamp(110px,14vw,230px);border-radius:50%;margin-top:-18px;background:radial-gradient(circle at 35% 30%,#ff7a3a,var(--red) 70%);box-shadow:0 0 0 6px rgba(255,255,255,.92),0 0 40px rgba(255,194,60,.5)}
+.scale{position:relative;width:clamp(90px,12vw,200px);height:clamp(300px,58vh,720px)}
+.tick{position:absolute;left:0;display:flex;align-items:center;gap:.6vw;transform:translateY(50%);font-weight:800;font-size:clamp(14px,2vw,34px);color:var(--cream);white-space:nowrap}
+.tick::before{content:"";width:clamp(14px,2vw,34px);height:4px;background:var(--gold);border-radius:2px}
+.stats{display:flex;flex-direction:column;gap:2vh;min-width:min(90vw,560px)}
+.label{font-size:clamp(14px,1.8vw,30px);text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:700}
+.big{font-size:clamp(48px,9vw,170px);font-weight:900;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,.4)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2vh 2vw}
+.card{background:rgba(0,0,0,.25);border-left:6px solid var(--orange);border-radius:12px;padding:1.2vh 1.4vw}
+.num{font-size:clamp(26px,4.2vw,76px);font-weight:800}
+footer{text-align:center;padding:1vh 2vw 2vh;font-size:clamp(12px,1.4vw,22px);color:var(--cream);opacity:.85}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:#5be37d;margin:0 .3em 0 1em}
+.dot.bad{background:#ffb300}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:.5em .9em;background:var(--gold);color:var(--ink);font-weight:700;margin:.2em}
+#fs{position:fixed;top:10px;right:10px;opacity:.35}#fs:hover{opacity:1}
+#demo{display:none;position:fixed;bottom:10px;left:10px;background:rgba(0,0,0,.7);padding:8px;border-radius:10px;font-size:14px;z-index:5}
+#demoBanner{display:none;position:fixed;top:10px;left:10px;background:var(--gold);color:var(--ink);font-weight:900;padding:6px 12px;border-radius:8px;z-index:5}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+#goalMsg{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;text-align:center;font-size:clamp(40px,9vw,160px);font-weight:900;color:var(--gold);text-shadow:0 6px 30px #000;background:rgba(60,5,10,.55);animation:pop 1s ease}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+@media (max-width:800px){main{flex-direction:column}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="demoBanner">DEMO MODE – not real data</div>
+<button id="fs" onclick="toggleFS()">⛶ Full screen</button>
+<header><h1>2026 Gift of Warmth Telethon</h1><p>Help Us Keep Michigan Families Healthy, Safe, and Warm</p></header>
+<main>
+  <div class="thermo">
+    <div class="tube-wrap"><div class="tube"><div class="fill" id="fill"></div></div><div class="bulb"></div></div>
+    <div class="scale" id="scale"></div>
+  </div>
+  <div class="stats">
+    <div><div class="label">Total Raised · Goal $250,000</div><div class="big" id="total">$0</div></div>
+    <div class="grid">
+      <div class="card"><div class="label">Donations Received</div><div class="num" id="don">$0</div></div>
+      <div class="card"><div class="label">Pledges Received</div><div class="num" id="ple">$0</div></div>
+      <div class="card"><div class="label">Of Goal</div><div class="num" id="pct">0%</div></div>
+      <div class="card"><div class="label">Remaining</div><div class="num" id="rem">$250,000</div></div>
+    </div>
+  </div>
+</main>
+<footer>Last updated: <span id="upd">—</span><span class="dot" id="d1"></span>Donations<span class="dot" id="d2"></span>Pledges</footer>
+<div id="goalMsg"><div>🎉 GOAL REACHED! 🎉<br>THANK YOU!</div></div>
+<canvas id="confetti"></canvas>
+<div id="demo">
+  <button onclick="demoAdd(1000)">+$1K</button><button onclick="demoAdd(10000)">+$10K</button>
+  <button onclick="demoAdd(240000-S.total)">Jump to $240K</button><button onclick="demoAdd(250000-S.total)">Hit goal!</button>
+  <button onclick="demoReset()">Reset</button>
+</div>
+<script>
+const GOAL = 250000, POLL_MS = 10000;
+const DEMO = new URLSearchParams(location.search).has('demo');
+const $ = id => document.getElementById(id);
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const S = { don: 0, ple: 0, total: 0 };            // shown values
+let shown = { total: 0, don: 0, ple: 0 };
+let celebrated = false;
+
+// markers
+[0,50000,100000,150000,200000,250000].forEach(v=>{
+  const t=document.createElement('div');t.className='tick';t.style.bottom=(v/GOAL*100)+'%';t.textContent=money(v);$('scale').appendChild(t);
+});
+
+function tween(id, from, to, fmt){
+  const el=$(id), t0=performance.now(), d=2000;
+  (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+function render(don, ple){
+  const total = don + ple, pct = total / GOAL * 100;
+  $('fill').style.height = Math.min(100, pct) + '%';
+  tween('total', shown.total, total, money);
+  tween('don', shown.don, don, money);
+  tween('ple', shown.ple, ple, money);
+  tween('pct', shown.total/GOAL*100, pct, v=>v.toFixed(1)+'%');
+  tween('rem', Math.max(0,GOAL-shown.total), Math.max(0, GOAL - total), money);
+  shown = { total, don, ple }; S.total = total;
+  if (total >= GOAL && !celebrated) { celebrated = true; celebrate(); }
+  if (total < GOAL) celebrated = false;
+}
+
+// ---------- live data ----------
+let last = JSON.parse(localStorage.getItem('thawLast') || 'null');
+function stamp(d){ $('upd').textContent = new Date(d).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}) + ' · ' + new Date(d).toLocaleDateString(); }
+async function poll(){
+  try {
+    const r = await fetch('/api/totals', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const don = j.donations.total ?? last?.don ?? 0, ple = j.pledges.total ?? last?.ple ?? 0;
+    $('d1').className = 'dot' + (j.donations.ok ? '' : ' bad');
+    $('d2').className = 'dot' + (j.pledges.ok ? '' : ' bad');
+    last = { don, ple, at: j.serverTime };
+    localStorage.setItem('thawLast', JSON.stringify(last));
+    render(don, ple); stamp(j.serverTime);
+  } catch (e) {            // keep showing the last good totals
+    $('d1').className = $('d2').className = 'dot bad';
+    if (last && shown.total === 0) { render(last.don, last.ple); stamp(last.at); }
+  }
+}
+
+// ---------- demo ----------
+let demo = { don: 0, ple: 0 };
+function demoAdd(n){ demo.don += n*0.65; demo.ple += n*0.35; render(demo.don, demo.ple); stamp(Date.now()); }
+function demoReset(){ demo={don:0,ple:0}; render(0,0); }
+
+// ---------- celebration ----------
+function celebrate(){
+  $('goalMsg').style.display='flex'; setTimeout(()=>$('goalMsg').style.display='none', 9000);
+  const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#b3141f','#f26a21','#ffc23c','#fff4e0'];
+  const ps=Array.from({length:260},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,r:5+Math.random()*8,vy:3+Math.random()*5,vx:-2+Math.random()*4,col:cols[Math.random()*4|0]}));
+  const end=performance.now()+12000;
+  (function f(t){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y>c.height)p.y=-10;x.fillStyle=p.col;x.fillRect(p.x,p.y,p.r,p.r*1.6)});
+    if(t<end)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(performance.now());
+}
+function toggleFS(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+
+if (DEMO) {
+  $('demo').style.display='block'; $('demoBanner').style.display='block';
+  stamp(Date.now()); setInterval(()=>demoAdd(400+Math.random()*1500), 4000);
+} else { poll(); setInterval(poll, POLL_MS); }
+</script>
+</body>
+</html>
