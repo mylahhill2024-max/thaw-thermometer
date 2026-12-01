@@ -10,6 +10,21 @@ let token = { v: null, exp: 0 };
 const lastGood = { classy: null, jotform: null }; // survives temporary outages
 let cache = { t: 0, body: null };
 
+// Per warm function instance: avoid refetching all submissions for every screen poll.
+const JOTFORM_CACHE_MS = 5 * 60 * 1000;
+const JOTFORM_BACKOFF_MS = 15 * 60 * 1000;
+let jotformNextFetch = 0;
+let jotformPending = null;
+let jotformResult = null;
+
+function jotformRateLimit(response) {
+  const retry = response.headers.get('retry-after');
+  const seconds = retry == null ? NaN : Number(retry);
+  const retryAt = Number.isFinite(seconds) ? Date.now() + seconds * 1000 : Date.parse(retry);
+  jotformNextFetch = Math.max(Date.now() + JOTFORM_BACKOFF_MS, retryAt || 0);
+  return new Error('Jotform rate limited; requests paused until ' + new Date(jotformNextFetch).toISOString());
+}
+
 const num = v => {
   const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, ''));
   return Number.isFinite(n) ? n : 0;
@@ -18,7 +33,7 @@ const isTest = obj => MARKERS.some(m => JSON.stringify(obj).toLowerCase().includ
 
 async function classyToken() {
   if (token.v && Date.now() < token.exp) return token.v;
-  const r = await fetch(`${CLASSY}/oauth2/auth`, {
+  const r = await fetch('https://api.classy.org/oauth2/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ grant_type: 'client_credentials', client_id: E.CLASSY_CLIENT_ID, client_secret: E.CLASSY_CLIENT_SECRET })
@@ -78,8 +93,16 @@ async function getJotform() {
     const r = await fetch(`${JOT}/form/${E.JOTFORM_FORM_ID}/submissions?limit=1000&offset=${offset}`, {
       headers: { APIKEY: E.JOTFORM_API_KEY }
     });
+    if (r.status === 429) throw jotformRateLimit(r);
     if (!r.ok) throw new Error('Jotform error ' + r.status);
-    const rows = (await r.json()).content || [];
+    const payload = await r.json();
+    // Jotform may report API errors in a successful HTTP response.
+    if (Number(payload.responseCode) === 429) throw jotformRateLimit(r);
+    if (payload.responseCode && Number(payload.responseCode) !== 200) {
+      throw new Error('Jotform error ' + payload.responseCode);
+    }
+    if (!Array.isArray(payload.content)) throw new Error('Jotform returned invalid submissions');
+    const rows = payload.content;
     for (const s of rows) {
       if (s.status !== 'ACTIVE') continue; // skips deleted/archived
       const answers = Object.values(s.answers || {});
@@ -106,11 +129,23 @@ async function refresh(key, fn) {
   }
 }
 
+async function refreshJotform() {
+  if (jotformPending) return jotformPending;
+  if (jotformResult && Date.now() < jotformNextFetch) return jotformResult;
+  // Set the next attempt before starting so failures do not cause rapid retries.
+  jotformNextFetch = Date.now() + JOTFORM_CACHE_MS;
+  jotformPending = refresh('jotform', getJotform).then(result => {
+    jotformResult = result;
+    return result;
+  }).finally(() => { jotformPending = null; });
+  return jotformPending;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 's-maxage=5, stale-while-revalidate=20');
   res.setHeader('Content-Type', 'application/json');
   if (cache.body && Date.now() - cache.t < 7000) return res.status(200).send(cache.body);
-  const [donations, pledges] = await Promise.all([refresh('classy', getClassy), refresh('jotform', getJotform)]);
+  const [donations, pledges] = await Promise.all([refresh('classy', getClassy), refreshJotform()]);
   cache = { t: Date.now(), body: JSON.stringify({ donations, pledges, serverTime: new Date().toISOString() }) };
   res.status(200).send(cache.body);
 };
