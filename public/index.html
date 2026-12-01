@@ -102,21 +102,34 @@ function render(don, ple){
 
 // ---------- live data ----------
 let last = JSON.parse(localStorage.getItem('thawLast') || 'null');
+let polling = false;
 function stamp(d){ $('upd').textContent = new Date(d).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}) + ' · ' + new Date(d).toLocaleDateString(); }
 async function poll(){
+  if (polling) return;
+  polling = true;
   try {
     const r = await fetch('/api/totals', { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
-    const don = j.donations.total ?? last?.don ?? 0, ple = j.pledges.total ?? last?.ple ?? 0;
-    $('d1').className = 'dot' + (j.donations.ok ? '' : ' bad');
-    $('d2').className = 'dot' + (j.pledges.ok ? '' : ' bad');
-    last = { don, ple, at: j.serverTime };
+    // CDN responses can arrive with an older snapshot, even on a later poll.
+    if (last && Date.parse(j.serverTime) <= Date.parse(last.at)) return;
+    // Each source has its own cache; a fresh response can contain older source data.
+    const donationFresh = j.donations.total != null && (!last?.donAt || Date.parse(j.donations.asOf) >= Date.parse(last.donAt));
+    const pledgeFresh = j.pledges.total != null && (!last?.pleAt || Date.parse(j.pledges.asOf) >= Date.parse(last.pleAt));
+    const don = donationFresh ? j.donations.total : last?.don ?? 0;
+    const ple = pledgeFresh ? j.pledges.total : last?.ple ?? 0;
+    $('d1').className = 'dot' + (donationFresh && j.donations.ok ? '' : ' bad');
+    $('d2').className = 'dot' + (pledgeFresh && j.pledges.ok ? '' : ' bad');
+    last = { don, ple, at: j.serverTime,
+      donAt: donationFresh ? j.donations.asOf : last?.donAt,
+      pleAt: pledgeFresh ? j.pledges.asOf : last?.pleAt };
     localStorage.setItem('thawLast', JSON.stringify(last));
     render(don, ple); stamp(j.serverTime);
   } catch (e) {            // keep showing the last good totals
     $('d1').className = $('d2').className = 'dot bad';
     if (last && shown.total === 0) { render(last.don, last.ple); stamp(last.at); }
+  } finally {
+    polling = false;
   }
 }
 
@@ -140,7 +153,10 @@ function toggleFS(){ document.fullscreenElement ? document.exitFullscreen() : do
 if (DEMO) {
   $('demo').style.display='block'; $('demoBanner').style.display='block';
   stamp(Date.now()); setInterval(()=>demoAdd(400+Math.random()*1500), 4000);
-} else { poll(); setInterval(poll, POLL_MS); }
+} else {
+  if (last) { render(last.don, last.ple); stamp(last.at); }
+  poll(); setInterval(poll, POLL_MS);
+}
 </script>
 </body>
 </html>
