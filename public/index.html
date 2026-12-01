@@ -83,9 +83,24 @@ let celebrated = false;
   const t=document.createElement('div');t.className='tick';t.style.bottom=(v/GOAL*100)+'%';t.textContent=money(v);$('scale').appendChild(t);
 });
 
+const tweens = new Map();
 function tween(id, from, to, fmt){
+  const previous = tweens.get(id);
+  if (previous?.to === to) return;
+  if (previous) {
+    cancelAnimationFrame(previous.frame);
+    from = previous.value; // continue from what is visible, not the previous target
+  }
   const el=$(id), t0=performance.now(), d=2000;
-  (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+  const animation = { value: from, to, frame: null };
+  tweens.set(id, animation);
+  (function f(t){
+    if (tweens.get(id) !== animation) return;
+    const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);
+    animation.value=from+(to-from)*e;
+    el.textContent=fmt(animation.value);
+    if(p<1) animation.frame=requestAnimationFrame(f);
+  })(t0);
 }
 function render(don, ple){
   const total = don + ple, pct = total / GOAL * 100;
